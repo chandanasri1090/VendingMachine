@@ -43,7 +43,7 @@ public class CoinInventory {
             Coin coin = coinEntry.getKey();
             int coinCnt = coinEntry.getValue()
                                    .intValue();
-            int coinsToGet = Math.floorMod(change, coin.getValue());
+            int coinsToGet = change / coin.getValue();
             if (coinsToGet <= coinCnt) {
                 coinEntry.setValue(coinCnt - coinsToGet);
                 change -= (coinsToGet * coin.getValue());
@@ -55,6 +55,24 @@ public class CoinInventory {
             }
         }
         return coinsToReturn;
+    }
+
+    public boolean canMakeChange(int change) {
+        for (Map.Entry<Coin, Integer> coinEntry : coinsInMachine.entrySet()) {
+            if (change == 0) {
+                return true;
+            }
+            Coin coin = coinEntry.getKey();
+            int coinCnt = coinEntry.getValue()
+                                   .intValue();
+            int coinsToGet = change / coin.getValue();
+            if (coinsToGet <= coinCnt) {
+                change -= (coinsToGet * coin.getValue());
+            } else {
+                change -= (coinCnt * coin.getValue());
+            }
+        }
+        return false;
     }
 
     public long getBalance() {

@@ -21,19 +21,33 @@ public class DispenseState implements State {
 
     @Override
     public void dispenseProduct(VendingMachine machine) {
-        machine.getSelectedSlot()
-               .dispense();
         int price = machine.getSelectedSlot()
                            .getProduct()
                            .getPrice();
         int amountInserted = machine.getAmountInserted();
-        if (amountInserted > price) {
-            Map<Coin, Integer> changeToReturn = machine.getCoinInventory()
-                                                       .getChange(amountInserted - price);
-            System.out.println("Change returned : ");
-            for (Map.Entry<Coin, Integer> coinEntry : changeToReturn.entrySet()) {
-                System.out.println(coinEntry.getKey() + " -> " + coinEntry.getValue());
+        int changeRequired = amountInserted - price;
+        if (changeRequired > 0) {
+            if (machine.getCoinInventory()
+                       .canMakeChange(changeRequired)) {
+                machine.getSelectedSlot()
+                       .dispense();
+                Map<Coin, Integer> changeToReturn = machine.getCoinInventory()
+                                                           .getChange(changeRequired);
+                System.out.println("Change returned : ");
+                for (Map.Entry<Coin, Integer> coinEntry : changeToReturn.entrySet()) {
+                    System.out.println(coinEntry.getKey() + " -> " + coinEntry.getValue());
+                }
+            } else {
+                Map<Coin, Integer> changeToReturn = machine.getCoinInventory()
+                                                           .getChange(amountInserted);
+                System.out.println("Cannot return change.Transaction cancelled.Please try with exact price");
+                for (Map.Entry<Coin, Integer> coinEntry : changeToReturn.entrySet()) {
+                    System.out.println(coinEntry.getKey() + " -> " + coinEntry.getValue());
+                }
             }
+        } else {
+            machine.getSelectedSlot()
+                   .dispense();
         }
         machine.resetAmountInserted();
         machine.setSelectedSlot(null);
